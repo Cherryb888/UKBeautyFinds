@@ -1,8 +1,9 @@
 """Seed keyword list.
 
-Mix of broad and long-tail keywords across posters (wall art) and planners
-(digital/printable). Long-tail ones are where opportunity usually lives —
-broad ones are mostly here as calibration for the scorer.
+Mix of broad and long-tail keywords across posters (wall art), planners
+(digital/printable), and Notion templates. Long-tail keywords are where
+opportunity usually lives — broad ones are mostly here as calibration for
+the scorer.
 """
 
 POSTER_KEYWORDS = [
@@ -90,4 +91,47 @@ PLANNER_KEYWORDS = [
     "notion wedding planner",
 ]
 
-ALL_KEYWORDS = POSTER_KEYWORDS + PLANNER_KEYWORDS
+NOTION_KEYWORDS = [
+    # Broad — calibration, heavily saturated
+    "notion template",
+    "notion planner",
+    "notion dashboard",
+    # Productivity systems
+    "notion second brain template",
+    "notion gtd template",
+    "notion life os template",
+    "notion weekly planner",
+    "notion daily planner",
+    # Neurodivergent — strong demand, often underserved
+    "notion adhd planner",
+    "notion adhd dashboard",
+    "notion autism planner",
+    # Students — UK-specific angles
+    "notion student planner",
+    "notion gcse revision planner",
+    "notion a level planner",
+    "notion university planner",
+    "notion phd planner",
+    # Money / career
+    "notion finance tracker",
+    "notion budget planner uk",
+    "notion freelancer template",
+    "notion small business template",
+    "notion job search tracker",
+    # Life / wellness
+    "notion habit tracker",
+    "notion fitness planner",
+    "notion meal planner",
+    "notion reading tracker",
+    "notion wedding planner uk",
+    "notion house move template",
+    # Creator economy
+    "notion content planner",
+    "notion social media planner",
+    "notion youtube planner",
+    # Teachers / homeschool
+    "notion teacher planner uk",
+    "notion homeschool planner",
+]
+
+ALL_KEYWORDS = POSTER_KEYWORDS + PLANNER_KEYWORDS + NOTION_KEYWORDS

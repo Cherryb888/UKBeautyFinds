@@ -18,24 +18,32 @@ from rich.console import Console
 from rich.table import Table
 
 from .etsy import EtsyClient, KeywordStats
+from .mock import MockClient
 from .score import score_rows
-from .seeds import ALL_KEYWORDS, PLANNER_KEYWORDS, POSTER_KEYWORDS
+from .seeds import ALL_KEYWORDS, NOTION_KEYWORDS, PLANNER_KEYWORDS, POSTER_KEYWORDS
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
-    p.add_argument("--category", choices=["posters", "planners", "all"], default="all")
+    p.add_argument("--category", choices=["posters", "planners", "notion", "all"], default="all")
     p.add_argument("--extra", action="append", default=[], help="Extra keyword(s)")
     p.add_argument("--sample", type=int, default=25, help="Listings sampled per keyword")
     p.add_argument("--top", type=int, default=15, help="Top rows to print")
     p.add_argument("--sleep", type=float, default=0.3, help="Delay between requests (rate limit)")
+    p.add_argument("--mock", action="store_true",
+                   help="Use synthetic fixtures instead of the Etsy API (for offline testing)")
     return p.parse_args()
 
 
 def pick_keywords(category: str, extras: list[str]) -> list[str]:
-    base = {"posters": POSTER_KEYWORDS, "planners": PLANNER_KEYWORDS, "all": ALL_KEYWORDS}[category]
+    base = {
+        "posters": POSTER_KEYWORDS,
+        "planners": PLANNER_KEYWORDS,
+        "notion": NOTION_KEYWORDS,
+        "all": ALL_KEYWORDS,
+    }[category]
     seen: set[str] = set()
     out: list[str] = []
     for kw in [*base, *extras]:
@@ -85,12 +93,18 @@ def main() -> None:
     console = Console()
 
     keywords = pick_keywords(args.category, args.extra)
-    console.log(f"Researching {len(keywords)} keywords (category={args.category}, sample={args.sample})")
+    mode = "MOCK (synthetic data)" if args.mock else "LIVE (Etsy API)"
+    console.log(f"Researching {len(keywords)} keywords (category={args.category}, "
+                f"sample={args.sample}, mode={mode})")
+    if args.mock:
+        console.print("[yellow]⚠  Mock mode: results are synthetic and must not drive real decisions.[/yellow]")
 
     DATA_DIR.mkdir(exist_ok=True)
 
-    with EtsyClient() as client:
-        stats = collect(client, keywords, args.sample, args.sleep, console)
+    client_cm = MockClient() if args.mock else EtsyClient()
+    sleep = 0.0 if args.mock else args.sleep
+    with client_cm as client:
+        stats = collect(client, keywords, args.sample, sleep, console)
 
     df = score_rows(stats)
     if df.empty:
